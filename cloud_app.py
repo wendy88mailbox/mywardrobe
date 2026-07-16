@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""雲端部署版本 - Render.com"""
+"""雲端部署版本 - 簡化版（不需要 Pillow）"""
 
 from flask import Flask, render_template, request, jsonify, send_from_directory
 import os
 from datetime import datetime
 from pathlib import Path
 import traceback
+import random
 
 # 資料庫
 import sqlite3
@@ -90,70 +91,19 @@ def get_clothes_by_tags(category=None, season=None, style=None, color=None):
     conn.close()
     return clothes
 
-# AI 分類（簡化版）
+# 簡化的 AI 分類（不需要圖片處理）
 def classify_image(image_path):
-    """簡單的圖片分類"""
-    from PIL import Image
-    try:
-        from colorthief import ColorThief
-        color_thief = ColorThief(image_path)
-        dominant_color = color_thief.get_color(quality=1)
-        
-        # 簡單的顏色判斷
-        r, g, b = dominant_color
-        if r < 50 and g < 50 and b < 50:
-            color_name = "黑色"
-        elif r > 200 and g > 200 and b > 200:
-            color_name = "白色"
-        elif r > g and r > b:
-            color_name = "紅色"
-        elif g > r and g > b:
-            color_name = "綠色"
-        elif b > r and b > g:
-            color_name = "藍色"
-        else:
-            color_name = "其他"
-    except:
-        color_name = "未知"
+    """簡單的預設分類"""
+    colors = ['紅色', '藍色', '綠色', '黃色', '黑色', '白色', '粉色', '紫色', '棕色', '灰色']
     
     return {
         'category': '上衣',
         'season': '四季',
         'style': '休閒',
-        'main_color': color_name
+        'main_color': random.choice(colors)
     }
 
-# 壓縮圖片
-def optimize_image(filepath):
-    """壓縮圖片"""
-    try:
-        from PIL import Image
-        img = Image.open(filepath)
-        
-        # 轉換 RGBA 為 RGB
-        if img.mode in ('RGBA', 'LA', 'P'):
-            background = Image.new('RGB', img.size, (255, 255, 255))
-            if img.mode == 'P':
-                img = img.convert('RGBA')
-            if img.mode in ('RGBA', 'LA'):
-                background.paste(img, mask=img.split()[-1])
-            img = background
-        
-        # 縮小尺寸
-        max_size = 1200
-        if img.width > max_size or img.height > max_size:
-            img.thumbnail((max_size, max_size), Image.Resampling.LANCZOS)
-        
-        # 儲存壓縮後的圖片
-        img.save(filepath, 'JPEG', quality=80, optimize=True)
-        return filepath
-    except Exception as e:
-        print(f"壓縮失敗: {e}")
-        return filepath
-
 # OOTD 推薦
-import random
-
 def recommend_ootd(occasion=None, requirements=None):
     """推薦 OOTD"""
     all_clothes = get_all_clothes()
@@ -232,17 +182,14 @@ def upload():
         if not ('.' in file.filename and file.filename.rsplit('.', 1)[1].lower() in allowed):
             return jsonify({'error': '不支援的檔案格式'}), 400
         
-        # 儲存檔案
+        # 儲存檔案（不壓縮）
         filename = secure_filename(file.filename)
         timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
         filename = f"{timestamp}_{filename}"
         filepath = UPLOAD_FOLDER / filename
         file.save(str(filepath))
         
-        # 壓縮
-        optimize_image(str(filepath))
-        
-        # AI 分類
+        # 簡單分類
         classification = classify_image(str(filepath))
         
         # 存資料庫
