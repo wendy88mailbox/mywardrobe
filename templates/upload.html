@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>上傳衣物 - 線上衣櫥</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="/" class="back-link">← 返回首頁</a>
+            <h1>📤 上傳衣物</h1>
+        </header>
+
+        <div class="upload-area">
+            <form id="uploadForm" enctype="multipart/form-data">
+                <div class="drop-zone" id="dropZone">
+                    <span class="upload-icon">📷</span>
+                    <p>點擊選擇照片或拖曳到此處</p>
+                    <input type="file" id="fileInput" name="file" accept="image/*" style="display: none;">
+                </div>
+                
+                <div id="preview" style="display: none;">
+                    <img id="previewImage" src="" alt="預覽">
+                    <button type="button" id="changeBtn" class="btn-secondary">更換照片</button>
+                </div>
+
+                <div id="classification" style="display: none;">
+                    <h3>🤖 AI 分類結果</h3>
+                    <div class="tags">
+                        <span class="tag" id="categoryTag"></span>
+                        <span class="tag" id="seasonTag"></span>
+                        <span class="tag" id="styleTag"></span>
+                        <span class="tag" id="colorTag"></span>
+                    </div>
+                    <p class="hint">💡 上傳後可在衣櫃中手動修改標籤</p>
+                </div>
+
+                <button type="submit" id="uploadBtn" class="btn-primary" style="display: none;">
+                    確認上傳
+                </button>
+            </form>
+
+            <div id="loading" style="display: none;">
+                <div class="loader"></div>
+                <p>AI 分析中...</p>
+            </div>
+
+            <div id="result" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script src="/static/js/upload.js"></script>
+</body>
+</html>

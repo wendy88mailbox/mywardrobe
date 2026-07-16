@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的線上衣櫥</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>👗 我的線上衣櫥</h1>
+            <p class="subtitle">目前有 {{ clothes_count }} 件衣物</p>
+            <div class="storage-badge">
+                ☁️ {{ storage_info.used_mb }} MB / 💾 剩餘 {{ storage_info.free_gb }} GB
+            </div>
+        </header>
+
+        <nav class="main-nav">
+            <a href="/upload" class="nav-card">
+                <span class="icon">📤</span>
+                <h2>上傳衣物</h2>
+                <p>新增衣服到雲端衣櫃</p>
+            </a>
+
+            <a href="/ootd" class="nav-card highlight">
+                <span class="icon">✨</span>
+                <h2>今日 OOTD</h2>
+                <p>AI 推薦幸運穿搭</p>
+            </a>
+
+            <a href="/browse" class="nav-card">
+                <span class="icon">🔍</span>
+                <h2>標籤瀏覽</h2>
+                <p>依標籤篩選衣物</p>
+            </a>
+
+            <a href="/wardrobe" class="nav-card">
+                <span class="icon">👚</span>
+                <h2>衣櫃總覽</h2>
+                <p>查看所有衣物</p>
+            </a>
+        </nav>
+
+        <footer>
+            <p>💡 提示：照片自動同步到雲端 | 使用 http://127.0.0.1:5000</p>
+        </footer>
+    </div>
+</body>
+</html>

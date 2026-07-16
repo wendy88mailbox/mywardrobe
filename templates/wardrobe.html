@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>衣櫃總覽 - 線上衣櫥</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="/" class="back-link">← 返回首頁</a>
+            <h1>👚 衣櫃總覽</h1>
+            <p class="subtitle">共 {{ clothes|length }} 件衣物 · {{ storage_info.used_mb }} MB</p>
+        </header>
+
+        <div class="wardrobe-grid">
+            {% for cloth in clothes %}
+            <div class="cloth-card">
+                <img src="/uploads/{{ cloth.filename }}" 
+                     alt="衣物照片"
+                     loading="lazy">
+                <div class="cloth-info">
+                    <div class="tags">
+                        <span class="tag">{{ cloth.category }}</span>
+                        <span class="tag">{{ cloth.season }}</span>
+                        <span class="tag">{{ cloth.style }}</span>
+                        <span class="tag color-tag">{{ cloth.main_color }}</span>
+                    </div>
+                    <p class="upload-date">{{ cloth.upload_date[:10] }}</p>
+                </div>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p>衣櫃是空的！</p>
+                <a href="/upload" class="btn-primary">立即上傳</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>

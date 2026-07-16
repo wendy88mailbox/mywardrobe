@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>今日 OOTD - 線上衣櫥</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="/" class="back-link">← 返回首頁</a>
+            <h1>✨ 今日 OOTD</h1>
+        </header>
+
+        <div class="ootd-section">
+            <div class="lucky-color-card" id="luckyCard">
+                <h3>🔮 今日幸運色</h3>
+                <div id="luckyMessage">點擊下方按鈕獲取推薦</div>
+            </div>
+
+            <div class="options-panel">
+                <h3>📝 穿搭需求（選填）</h3>
+                <select id="occasionSelect" class="select-input">
+                    <option value="">一般日常</option>
+                    <option value="正式">正式場合</option>
+                    <option value="休閒">休閒出遊</option>
+                    <option value="運動">運動健身</option>
+                    <option value="約會">約會聚會</option>
+                </select>
+
+                <input type="text" id="customRequirements" 
+                       placeholder="其他需求（例：要去海邊、想要可愛風格）"
+                       class="text-input">
+            </div>
+
+            <button id="recommendBtn" class="btn-primary">
+                🎲 推薦今日穿搭
+            </button>
+
+            <div id="outfitResult" style="display: none;">
+                <h3>👔 推薦穿搭</h3>
+                <div id="outfitItems" class="outfit-grid"></div>
+                <div class="action-buttons">
+                    <button id="saveOutfitBtn" class="btn-secondary">💾 儲存穿搭</button>
+                    <button id="regenerateBtn" class="btn-secondary">🔄 重新推薦</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/ootd.js"></script>
+</body>
+</html>
