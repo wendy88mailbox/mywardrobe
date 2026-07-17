@@ -105,6 +105,7 @@
             border-radius: 8px;
             font-size: 1em;
             margin-top: 10px;
+            box-sizing: border-box;
         }
         .custom-input:focus {
             border-color: #667eea;
@@ -175,6 +176,7 @@
         </div>
     </div>
 
+    <!-- 編輯模態框 -->
     <div id="editModal" class="modal">
         <div class="modal-content">
             <span class="close" onclick="closeEditModal()">&times;</span>
@@ -256,9 +258,17 @@
             </form>
         </div>
     </div>
-    <script>
-        var selectedValues = {category: '', season: '', style: '', color: ''};
 
+    <script>
+        // 全域變數儲存當前選擇的值
+        var selectedValues = {
+            category: '',
+            season: '',
+            style: '',
+            color: ''
+        };
+
+        // 綁定編輯按鈕事件
         document.querySelectorAll('.edit-btn').forEach(function(btn) {
             btn.addEventListener('click', function() {
                 var id = this.getAttribute('data-cloth-id');
@@ -270,6 +280,7 @@
             });
         });
 
+        // 綁定刪除按鈕事件
         document.querySelectorAll('.delete-btn').forEach(function(btn) {
             btn.addEventListener('click', function() {
                 var id = this.getAttribute('data-cloth-id');
@@ -279,6 +290,7 @@
                     return;
                 }
                 
+                // 發送 DELETE 請求
                 var xhr = new XMLHttpRequest();
                 xhr.open('DELETE', '/api/clothes/' + id, true);
                 
@@ -289,10 +301,10 @@
                             alert('✅ 已刪除！');
                             location.reload();
                         } else {
-                            alert('❌ 刪除失敗：' + result.error);
+                            alert('❌ 刪除失敗：' + (result.error || '未知錯誤'));
                         }
                     } else {
-                        alert('❌ 刪除失敗');
+                        alert('❌ 刪除失敗（狀態碼：' + xhr.status + '）');
                     }
                 };
                 
@@ -304,77 +316,114 @@
             });
         });
 
+        // 綁定標籤選項點擊事件
         document.querySelectorAll('.tag-option').forEach(function(btn) {
-            btn.addEventListener('click', function() {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault(); // 防止表單提交
+                
                 var field = this.getAttribute('data-field');
                 var value = this.getAttribute('data-value');
                 
+                // 移除同類別其他選項的 selected 狀態
                 document.querySelectorAll('.tag-option[data-field="' + field + '"]').forEach(function(b) {
                     b.classList.remove('selected');
                 });
                 
+                // 添加選中狀態
                 this.classList.add('selected');
                 selectedValues[field] = value;
                 
-                var customInput = document.getElementById('custom' + field.charAt(0).toUpperCase() + field.slice(1));
+                // 清空自訂輸入框
+                var customInputId = 'custom' + field.charAt(0).toUpperCase() + field.slice(1);
+                var customInput = document.getElementById(customInputId);
                 if (customInput) {
                     customInput.value = '';
                 }
             });
         });
 
+        // 綁定自訂輸入框事件
         document.querySelectorAll('.custom-input').forEach(function(input) {
             input.addEventListener('input', function() {
-                var field = this.id.replace('custom', '').toLowerCase();
-                field = field.charAt(0).toLowerCase() + field.slice(1);
+                var fieldName = this.id.replace('custom', '');
+                var field = fieldName.charAt(0).toLowerCase() + fieldName.slice(1);
                 
+                // 取消所有標籤選項的選中狀態
                 document.querySelectorAll('.tag-option[data-field="' + field + '"]').forEach(function(btn) {
                     btn.classList.remove('selected');
                 });
                 
+                // 更新選擇值
                 selectedValues[field] = this.value.trim();
             });
         });
 
+        // 打開編輯模態框
         function openEditModal(id, category, season, style, color) {
             document.getElementById('editClothId').value = id;
-            selectedValues = {category: category || '', season: season || '', style: style || '', color: color || ''};
             
+            // 初始化選擇值
+            selectedValues = {
+                category: category || '',
+                season: season || '',
+                style: style || '',
+                color: color || ''
+            };
+            
+            // 設定預選標籤
             document.querySelectorAll('.tag-option').forEach(function(btn) {
                 btn.classList.remove('selected');
                 var field = btn.getAttribute('data-field');
                 var value = btn.getAttribute('data-value');
+                
                 if (field === 'category' && value === category) btn.classList.add('selected');
                 if (field === 'season' && value === season) btn.classList.add('selected');
                 if (field === 'style' && value === style) btn.classList.add('selected');
                 if (field === 'color' && value === color) btn.classList.add('selected');
             });
             
+            // 清空自訂輸入框
             document.getElementById('customCategory').value = '';
             document.getElementById('customSeason').value = '';
             document.getElementById('customStyle').value = '';
             document.getElementById('customColor').value = '';
             
+            // 顯示模態框
             document.getElementById('editModal').style.display = 'block';
         }
 
+        // 關閉編輯模態框
         function closeEditModal() {
             document.getElementById('editModal').style.display = 'none';
         }
 
+        // 點擊模態框外部關閉
+        window.onclick = function(event) {
+            var modal = document.getElementById('editModal');
+            if (event.target === modal) {
+                closeEditModal();
+            }
+        };
+
+        // 表單提交事件
         document.getElementById('editForm').addEventListener('submit', function(e) {
             e.preventDefault();
+            
             var id = document.getElementById('editClothId').value;
+            
+            // 取得最終值（優先使用自訂輸入，否則使用選擇的標籤）
             var category = document.getElementById('customCategory').value.trim() || selectedValues.category;
             var season = document.getElementById('customSeason').value.trim() || selectedValues.season;
             var style = document.getElementById('customStyle').value.trim() || selectedValues.style;
             var color = document.getElementById('customColor').value.trim() || selectedValues.color;
             
+            // 驗證所有欄位都有填寫
             if (!category || !season || !style || !color) {
                 alert('❌ 請選擇或填寫所有欄位');
                 return;
             }
             
+            // 發送 PUT 請求
             var xhr = new XMLHttpRequest();
             xhr.open('PUT', '/api/clothes/' + id, true);
             xhr.setRequestHeader('Content-Type', 'application/json;charset=UTF-8');
@@ -383,19 +432,46 @@
                 if (xhr.status >= 200 && xhr.status < 300) {
                     var result = JSON.parse(xhr.responseText);
                     if (result.success) {
+                        // 更新頁面上的標籤顯示
                         var card = document.querySelector('[data-id="' + id + '"]');
-                        card.querySelector('.tag-category').textContent = category;
-                        card.querySelector('.tag-season').textContent = season;
-                        card.querySelector('.tag-style').textContent = style;
-                        card.querySelector('.tag-color').textContent = color;
-                        
-                        var btn = card.querySelector('.edit-btn');
-                        btn.setAttribute('data-cloth-category', category);
-                        btn.setAttribute('data-cloth-season', season);
-                        btn.setAttribute('data-cloth-style', style);
-                        btn.setAttribute('data-cloth-color', color);
+                        if (card) {
+                            card.querySelector('.tag-category').textContent = category;
+                            card.querySelector('.tag-season').textContent = season;
+                            card.querySelector('.tag-style').textContent = style;
+                            card.querySelector('.tag-color').textContent = color;
+                            
+                            // 更新按鈕的 data 屬性
+                            var btn = card.querySelector('.edit-btn');
+                            btn.setAttribute('data-cloth-category', category);
+                            btn.setAttribute('data-cloth-season', season);
+                            btn.setAttribute('data-cloth-style', style);
+                            btn.setAttribute('data-cloth-color', color);
+                        }
                         
                         closeEditModal();
                         alert('✅ 標籤已更新！');
                     } else {
-                        alert
+                        alert('❌ 更新失敗：' + (result.error || '未知錯誤'));
+                    }
+                } else {
+                    alert('❌ 更新失敗（狀態碼：' + xhr.status + '）');
+                }
+            };
+            
+            xhr.onerror = function() {
+                alert('❌ 網路錯誤');
+            };
+            
+            // 發送資料
+            var data = {
+                category: category,
+                season: season,
+                style: style,
+                main_color: color
+            };
+            
+            xhr.send(JSON.stringify(data));
+        });
+    </script>
+</body>
+</html>
