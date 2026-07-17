@@ -5,6 +5,65 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>上傳衣物 - 線上衣櫥</title>
     <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .preview-item {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .preview-item img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+        .remove-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(255,0,0,0.8);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-size: 18px;
+            line-height: 1;
+        }
+        .upload-count {
+            font-size: 1.1em;
+            color: #667eea;
+            font-weight: 600;
+            margin: 10px 0;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #f0f0f0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 20px 0;
+            display: none;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+    </style>
 </head>
 <body>
     <div class="container">
@@ -18,23 +77,165 @@
                 <div class="drop-zone" id="dropZone">
                     <span class="upload-icon">📷</span>
                     <p>點擊選擇照片或拖曳到此處</p>
-                    <input type="file" id="fileInput" name="file" accept="image/*" style="display: none;">
+                    <p style="font-size: 0.9em; color: #666;">💡 可以一次選擇多張照片</p>
+                    <input type="file" id="fileInput" name="files" accept="image/*" multiple style="display: none;">
                 </div>
                 
-                <div id="preview" style="display: none;">
-                    <img id="previewImage" src="" alt="預覽">
+                <div id="previewArea" style="display: none;">
+                    <p class="upload-count">已選擇 <span id="fileCount">0</span> 張照片</p>
+                    <div id="previewGrid" class="preview-grid"></div>
                     <button type="button" id="changeBtn" class="btn-secondary">更換照片</button>
                 </div>
 
+                <div class="progress-bar" id="progressBar">
+                    <div class="progress-fill" id="progressFill">0%</div>
+                </div>
+
                 <div id="classification" style="display: none;">
-                    <h3>🤖 AI 分類結果</h3>
-                    <div class="tags">
-                        <span class="tag" id="categoryTag"></span>
-                        <span class="tag" id="seasonTag"></span>
-                        <span class="tag" id="styleTag"></span>
-                        <span class="tag" id="colorTag"></span>
-                    </div>
-                    <p class="hint">💡 上傳後可在衣櫃中手動修改標籤</p>
+                    <h3>✅ 上傳完成！</h3>
+                    <p id="uploadSummary"></p>
+                </div>
+
+                <button type="submit" id="uploadBtn" class="btn-primary" style="display: none;">
+                    開始上傳
+                </button>
+            </form>
+
+            <div id="loading" style="display: none;">
+                <div class="loader"></div>
+                <p>上傳中...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const uploadForm = document.getElementById('uploadForm');
+        const previewArea = document.getElementById('previewArea');
+        const previewGrid = document.getElementById('previewGrid');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const changeBtn = document.getElementById('changeBtn');
+        const loading = document.getElementById('loading');
+        const classification = document.getElementById('classification');
+        const progressBar = document.getElementById('progressBar');
+        const progressFill = document.getElementById('progressFill');
+        const fileCount = document.getElementById('fileCount');
+
+        let selectedFiles = [];
+
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.style.background = '#f5f7ff';
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.style.background = '';
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.style.background = '';
+            const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+            if (files.length > 0) handleFiles(files);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            const files = Array.from(e.target.files);
+            if (files.length > 0) handleFiles(files);
+        });
+
+        changeBtn.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        function handleFiles(files) {
+            selectedFiles = files;
+            fileCount.textContent = files.length;
+            previewGrid.innerHTML = '';
+            
+            files.forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const div = document.createElement('div');
+                    div.className = 'preview-item';
+                    div.innerHTML = `
+                        <img src="${e.target.result}" alt="預覽">
+                        <button type="button" class="remove-btn" onclick="removeFile(${index})">×</button>
+                    `;
+                    previewGrid.appendChild(div);
+                };
+                reader.readAsDataURL(file);
+            });
+
+            dropZone.style.display = 'none';
+            previewArea.style.display = 'block';
+            uploadBtn.style.display = 'block';
+        }
+
+        function removeFile(index) {
+            selectedFiles = Array.from(selectedFiles).filter((_, i) => i !== index);
+            if (selectedFiles.length === 0) {
+                dropZone.style.display = 'block';
+                previewArea.style.display = 'none';
+                uploadBtn.style.display = 'none';
+                fileInput.value = '';
+            } else {
+                handleFiles(selectedFiles);
+            }
+        }
+
+        uploadForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            uploadBtn.style.display = 'none';
+            loading.style.display = 'block';
+            progressBar.style.display = 'block';
+            
+            let successCount = 0;
+            let failCount = 0;
+            
+            for (let i = 0; i < selectedFiles.length; i++) {
+                const formData = new FormData();
+                formData.append('file', selectedFiles[i]);
+                
+                try {
+                    const response = await fetch('/upload', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    const result = await response.json();
+                    if (result.success) {
+                        successCount++;
+                    } else {
+                        failCount++;
+                    }
+                } catch (error) {
+                    failCount++;
+                }
+                
+                const progress = Math.round(((i + 1) / selectedFiles.length) * 100);
+                progressFill.style.width = progress + '%';
+                progressFill.textContent = progress + '%';
+            }
+            
+            loading.style.display = 'none';
+            classification.style.display = 'block';
+            document.getElementById('uploadSummary').innerHTML = `
+                成功上傳 <strong>${successCount}</strong> 張照片
+                ${failCount > 0 ? `<br>失敗 ${failCount} 張` : ''}
+            `;
+            
+            setTimeout(() => {
+                window.location.href = '/wardrobe';
+            }, 2000);
+        });
+    </script>
+</body>
+</html>                    <p class="hint">💡 上傳後可在衣櫃中手動修改標籤</p>
                 </div>
 
                 <button type="submit" id="uploadBtn" class="btn-primary" style="display: none;">
