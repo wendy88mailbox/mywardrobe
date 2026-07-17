@@ -150,31 +150,61 @@ def browse():
 def uploaded_file(filename):
     return send_from_directory(UPLOAD_FOLDER, filename)
 
-@app.route('/api/clothes/<int:cloth_id>', methods=['PUT'])
-def update_cloth_api(cloth_id):
+@app.route('/api/clothes/<int:cloth_id>', methods=['PUT', 'DELETE'])
+def manage_cloth_api(cloth_id):
     try:
-        print(f"UPDATE request for cloth_id: {cloth_id}")
-        data = request.get_json()
-        print(f"Received data: {data}")
-        
-        if not data:
-            return jsonify({'success': False, 'error': '沒有收到資料'}), 400
-        
-        category = data.get('category')
-        season = data.get('season')
-        style = data.get('style')
-        main_color = data.get('main_color')
-        
-        print(f"Updating: {category}, {season}, {style}, {main_color}")
-        
-        success = update_cloth(cloth_id, category, season, style, main_color)
-        
-        if success:
-            print("Update successful")
+        if request.method == 'DELETE':
+            print(f"DELETE request for cloth_id: {cloth_id}")
+            
+            conn = sqlite3.connect('wardrobe.db')
+            conn.row_factory = sqlite3.Row
+            c = conn.cursor()
+            c.execute('SELECT filename FROM clothes WHERE id = ?', (cloth_id,))
+            cloth = c.fetchone()
+            
+            if not cloth:
+                conn.close()
+                return jsonify({'success': False, 'error': '找不到該衣物'}), 404
+            
+            filename = cloth['filename']
+            
+            c.execute('DELETE FROM clothes WHERE id = ?', (cloth_id,))
+            conn.commit()
+            conn.close()
+            
+            try:
+                file_path = UPLOAD_FOLDER / filename
+                if file_path.exists():
+                    file_path.unlink()
+                    print(f"Deleted file: {filename}")
+            except Exception as e:
+                print(f"Failed to delete file: {e}")
+            
             return jsonify({'success': True})
-        else:
-            print("Update failed - no rows affected")
-            return jsonify({'success': False, 'error': '找不到該衣物'}), 404
+        
+        elif request.method == 'PUT':
+            print(f"UPDATE request for cloth_id: {cloth_id}")
+            data = request.get_json()
+            print(f"Received data: {data}")
+            
+            if not data:
+                return jsonify({'success': False, 'error': '沒有收到資料'}), 400
+            
+            category = data.get('category')
+            season = data.get('season')
+            style = data.get('style')
+            main_color = data.get('main_color')
+            
+            print(f"Updating: {category}, {season}, {style}, {main_color}")
+            
+            success = update_cloth(cloth_id, category, season, style, main_color)
+            
+            if success:
+                print("Update successful")
+                return jsonify({'success': True})
+            else:
+                print("Update failed - no rows affected")
+                return jsonify({'success': False, 'error': '找不到該衣物'}), 404
             
     except Exception as e:
         print(f"Exception: {e}")
