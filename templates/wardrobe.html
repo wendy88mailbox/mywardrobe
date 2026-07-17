@@ -29,14 +29,17 @@
             width: 100%;
             height: 100%;
             background-color: rgba(0,0,0,0.5);
+            overflow-y: auto;
         }
         .modal-content {
             background-color: white;
-            margin: 10% auto;
+            margin: 5% auto;
             padding: 30px;
             border-radius: 15px;
             width: 90%;
-            max-width: 500px;
+            max-width: 600px;
+            max-height: 85vh;
+            overflow-y: auto;
         }
         .close {
             color: #aaa;
@@ -49,40 +52,65 @@
             color: #000;
         }
         .form-group {
-            margin: 15px 0;
+            margin: 20px 0;
         }
         .form-group label {
             display: block;
-            margin-bottom: 5px;
+            margin-bottom: 10px;
             font-weight: 600;
+            font-size: 1.1em;
         }
-        .form-group input {
+        .tag-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .tag-option {
+            background: white;
+            border: 2px solid #ddd;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.95em;
+        }
+        .tag-option:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+        .tag-option.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        .custom-input {
             width: 100%;
             padding: 10px;
             border: 2px solid #ddd;
-            border-radius: 5px;
+            border-radius: 8px;
             font-size: 1em;
-            box-sizing: border-box;
+            margin-top: 10px;
         }
-        .form-group input:focus {
+        .custom-input:focus {
             border-color: #667eea;
             outline: none;
         }
         .hint {
-            font-size: 0.85em;
+            font-size: 0.9em;
             color: #666;
-            margin-top: 3px;
+            margin-top: 5px;
         }
         .save-btn {
             background: #667eea;
             color: white;
             border: none;
-            padding: 12px 30px;
+            padding: 15px 30px;
             border-radius: 8px;
             cursor: pointer;
-            font-size: 1em;
+            font-size: 1.1em;
             width: 100%;
-            margin-top: 15px;
+            margin-top: 20px;
         }
         .save-btn:hover {
             background: #5568d3;
@@ -109,12 +137,12 @@
                         <span class="tag color-tag tag-color">{{ cloth.main_color }}</span>
                     </div>
                     <p class="upload-date">{{ cloth.upload_date[:10] }}</p>
-                    <button class="edit-btn" 
-                            data-id="{{ cloth.id }}"
-                            data-category="{{ cloth.category }}"
-                            data-season="{{ cloth.season }}"
-                            data-style="{{ cloth.style }}"
-                            data-color="{{ cloth.main_color }}">
+                    <button type="button" class="edit-btn" 
+                            data-cloth-id="{{ cloth.id }}"
+                            data-cloth-category="{{ cloth.category }}"
+                            data-cloth-season="{{ cloth.season }}"
+                            data-cloth-style="{{ cloth.style }}"
+                            data-cloth-color="{{ cloth.main_color }}">
                         ✏️ 編輯標籤
                     </button>
                 </div>
@@ -137,74 +165,71 @@
                 
                 <div class="form-group">
                     <label>類型</label>
-                    <input type="text" id="editCategory" list="categoryList" placeholder="選擇或自訂類型">
-                    <datalist id="categoryList">
-                        <option value="上衣">
-                        <option value="長褲">
-                        <option value="短褲">
-                        <option value="裙子">
-                        <option value="外套">
-                        <option value="鞋子">
-                        <option value="配件">
-                        <option value="洋裝">
-                        <option value="套裝">
-                    </datalist>
-                    <p class="hint">💡 可以選擇預設選項或自己輸入</p>
+                    <div class="tag-options">
+                        <button type="button" class="tag-option" data-field="category" data-value="上衣">上衣</button>
+                        <button type="button" class="tag-option" data-field="category" data-value="長褲">長褲</button>
+                        <button type="button" class="tag-option" data-field="category" data-value="短褲">短褲</button>
+                        <button type="button" class="tag-option" data-field="category" data-value="裙子">裙子</button>
+                        <button type="button" class="tag-option" data-field="category" data-value="外套">外套</button>
+                        <button type="button" class="tag-option" data-field="category" data-value="洋裝">洋裝</button>
+                        <button type="button" class="tag-option" data-field="category" data-value="鞋子">鞋子</button>
+                        <button type="button" class="tag-option" data-field="category" data-value="配件">配件</button>
+                    </div>
+                    <input type="text" id="customCategory" class="custom-input" placeholder="或自訂類型...">
+                    <p class="hint">💡 點擊標籤快速選擇，或在下方輸入自訂</p>
                 </div>
 
                 <div class="form-group">
                     <label>季節</label>
-                    <input type="text" id="editSeason" list="seasonList" placeholder="選擇或自訂季節">
-                    <datalist id="seasonList">
-                        <option value="春夏">
-                        <option value="秋冬">
-                        <option value="四季">
-                        <option value="春">
-                        <option value="夏">
-                        <option value="秋">
-                        <option value="冬">
-                    </datalist>
-                    <p class="hint">💡 可以選擇預設選項或自己輸入</p>
+                    <div class="tag-options">
+                        <button type="button" class="tag-option" data-field="season" data-value="春夏">春夏</button>
+                        <button type="button" class="tag-option" data-field="season" data-value="秋冬">秋冬</button>
+                        <button type="button" class="tag-option" data-field="season" data-value="四季">四季</button>
+                        <button type="button" class="tag-option" data-field="season" data-value="春">春</button>
+                        <button type="button" class="tag-option" data-field="season" data-value="夏">夏</button>
+                        <button type="button" class="tag-option" data-field="season" data-value="秋">秋</button>
+                        <button type="button" class="tag-option" data-field="season" data-value="冬">冬</button>
+                    </div>
+                    <input type="text" id="customSeason" class="custom-input" placeholder="或自訂季節...">
+                    <p class="hint">💡 點擊標籤快速選擇，或在下方輸入自訂</p>
                 </div>
 
                 <div class="form-group">
                     <label>風格</label>
-                    <input type="text" id="editStyle" list="styleList" placeholder="選擇或自訂風格">
-                    <datalist id="styleList">
-                        <option value="休閒">
-                        <option value="正式">
-                        <option value="運動">
-                        <option value="時尚">
-                        <option value="性感">
-                        <option value="可愛">
-                        <option value="優雅">
-                        <option value="街頭">
-                        <option value="韓風">
-                        <option value="日系">
-                    </datalist>
-                    <p class="hint">💡 可以選擇預設選項或自己輸入</p>
+                    <div class="tag-options">
+                        <button type="button" class="tag-option" data-field="style" data-value="休閒">休閒</button>
+                        <button type="button" class="tag-option" data-field="style" data-value="正式">正式</button>
+                        <button type="button" class="tag-option" data-field="style" data-value="運動">運動</button>
+                        <button type="button" class="tag-option" data-field="style" data-value="時尚">時尚</button>
+                        <button type="button" class="tag-option" data-field="style" data-value="性感">性感</button>
+                        <button type="button" class="tag-option" data-field="style" data-value="可愛">可愛</button>
+                        <button type="button" class="tag-option" data-field="style" data-value="優雅">優雅</button>
+                        <button type="button" class="tag-option" data-field="style" data-value="街頭">街頭</button>
+                        <button type="button" class="tag-option" data-field="style" data-value="韓風">韓風</button>
+                        <button type="button" class="tag-option" data-field="style" data-value="日系">日系</button>
+                    </div>
+                    <input type="text" id="customStyle" class="custom-input" placeholder="或自訂風格...">
+                    <p class="hint">💡 點擊標籤快速選擇，或在下方輸入自訂</p>
                 </div>
 
                 <div class="form-group">
                     <label>顏色</label>
-                    <input type="text" id="editColor" list="colorList" placeholder="選擇或自訂顏色">
-                    <datalist id="colorList">
-                        <option value="紅色">
-                        <option value="藍色">
-                        <option value="綠色">
-                        <option value="黃色">
-                        <option value="黑色">
-                        <option value="白色">
-                        <option value="粉色">
-                        <option value="紫色">
-                        <option value="棕色">
-                        <option value="灰色">
-                        <option value="橘色">
-                        <option value="米色">
-                        <option value="卡其色">
-                        <option value="軍綠色">
-                    </datalist>
-                    <p class="hint">💡 可以選擇預設選項或自己輸入</p>
+                    <div class="tag-options">
+                        <button type="button" class="tag-option" data-field="color" data-value="紅色">🔴 紅色</button>
+                        <button type="button" class="tag-option" data-field="color" data-value="藍色">🔵 藍色</button>
+                        <button type="button" class="tag-option" data-field="color" data-value="綠色">🟢 綠色</button>
+                        <button type="button" class="tag-option" data-field="color" data-value="黃色">🟡 黃色</button>
+                        <button type="button" class="tag-option" data-field="color" data-value="黑色">⚫ 黑色</button>
+                        <button type="button" class="tag-option" data-field="color" data-value="白色">⚪ 白色</button>
+                        <button type="button" class="tag-option" data-field="color" data-value="粉色">🌸 粉色</button>
+                        <button type="button" class="tag-option" data-field="color" data-value="紫色">🟣 紫色</button>
+                        <button type="button" class="tag-option" data-field="color" data-value="棕色">🟤 棕色</button>
+                        <button type="button" class="tag-option" data-field="color" data-value="灰色">⚪ 灰色</button>
+                        <button type="button" class="tag-option" data-field="color" data-value="橘色">🟠 橘色</button>
+                        <button type="button" class="tag-option" data-field="color" data-value="米色">🟡 米色</button>
+                    </div>
+                    <input type="text" id="customColor" class="custom-input" placeholder="或自訂顏色...">
+                    <p class="hint">💡 點擊標籤快速選擇，或在下方輸入自訂</p>
                 </div>
 
                 <button type="submit" class="save-btn">💾 儲存</button>
@@ -213,25 +238,80 @@
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            document.querySelectorAll('.edit-btn').forEach(function(btn) {
-                btn.addEventListener('click', function() {
-                    var id = this.getAttribute('data-id');
-                    var category = this.getAttribute('data-category');
-                    var season = this.getAttribute('data-season');
-                    var style = this.getAttribute('data-style');
-                    var color = this.getAttribute('data-color');
-                    openEditModal(id, category, season, style, color);
+        var selectedValues = {
+            category: '',
+            season: '',
+            style: '',
+            color: ''
+        };
+
+        document.querySelectorAll('.edit-btn').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                var id = this.getAttribute('data-cloth-id');
+                var category = this.getAttribute('data-cloth-category');
+                var season = this.getAttribute('data-cloth-season');
+                var style = this.getAttribute('data-cloth-style');
+                var color = this.getAttribute('data-cloth-color');
+                openEditModal(id, category, season, style, color);
+            });
+        });
+
+        document.querySelectorAll('.tag-option').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                var field = this.getAttribute('data-field');
+                var value = this.getAttribute('data-value');
+                
+                document.querySelectorAll('.tag-option[data-field="' + field + '"]').forEach(function(b) {
+                    b.classList.remove('selected');
                 });
+                
+                this.classList.add('selected');
+                selectedValues[field] = value;
+                
+                var customInput = document.getElementById('custom' + field.charAt(0).toUpperCase() + field.slice(1));
+                if (customInput) {
+                    customInput.value = '';
+                }
+            });
+        });
+
+        document.querySelectorAll('.custom-input').forEach(function(input) {
+            input.addEventListener('input', function() {
+                var field = this.id.replace('custom', '').toLowerCase();
+                field = field.charAt(0).toLowerCase() + field.slice(1);
+                
+                document.querySelectorAll('.tag-option[data-field="' + field + '"]').forEach(function(btn) {
+                    btn.classList.remove('selected');
+                });
+                
+                selectedValues[field] = this.value.trim();
             });
         });
 
         function openEditModal(id, category, season, style, color) {
             document.getElementById('editClothId').value = id;
-            document.getElementById('editCategory').value = category;
-            document.getElementById('editSeason').value = season;
-            document.getElementById('editStyle').value = style;
-            document.getElementById('editColor').value = color;
+            selectedValues = {
+                category: category,
+                season: season,
+                style: style,
+                color: color
+            };
+            
+            document.querySelectorAll('.tag-option').forEach(function(btn) {
+                btn.classList.remove('selected');
+                var field = btn.getAttribute('data-field');
+                var value = btn.getAttribute('data-value');
+                if (field === 'category' && value === category) btn.classList.add('selected');
+                if (field === 'season' && value === season) btn.classList.add('selected');
+                if (field === 'style' && value === style) btn.classList.add('selected');
+                if (field === 'color' && value === color) btn.classList.add('selected');
+            });
+            
+            document.getElementById('customCategory').value = '';
+            document.getElementById('customSeason').value = '';
+            document.getElementById('customStyle').value = '';
+            document.getElementById('customColor').value = '';
+            
             document.getElementById('editModal').style.display = 'block';
         }
 
@@ -239,52 +319,63 @@
             document.getElementById('editModal').style.display = 'none';
         }
 
-        document.getElementById('editForm').addEventListener('submit', async function(e) {
+        document.getElementById('editForm').addEventListener('submit', function(e) {
             e.preventDefault();
+            
             var id = document.getElementById('editClothId').value;
-            var category = document.getElementById('editCategory').value.trim();
-            var season = document.getElementById('editSeason').value.trim();
-            var style = document.getElementById('editStyle').value.trim();
-            var color = document.getElementById('editColor').value.trim();
+            var category = document.getElementById('customCategory').value.trim() || selectedValues.category;
+            var season = document.getElementById('customSeason').value.trim() || selectedValues.season;
+            var style = document.getElementById('customStyle').value.trim() || selectedValues.style;
+            var color = document.getElementById('customColor').value.trim() || selectedValues.color;
             
             if (!category || !season || !style || !color) {
-                alert('❌ 請填寫所有欄位');
+                alert('❌ 請選擇或填寫所有欄位');
                 return;
             }
             
-            try {
-                var response = await fetch('/api/clothes/' + id, {
-                    method: 'PUT',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({category: category, season: season, style: style, main_color: color})
-                });
-                var result = await response.json();
-                if (result.success) {
-                    var card = document.querySelector('[data-id="' + id + '"]');
-                    card.querySelector('.tag-category').textContent = category;
-                    card.querySelector('.tag-season').textContent = season;
-                    card.querySelector('.tag-style').textContent = style;
-                    card.querySelector('.tag-color').textContent = color;
-                    card.querySelector('.edit-btn').setAttribute('data-category', category);
-                    card.querySelector('.edit-btn').setAttribute('data-season', season);
-                    card.querySelector('.edit-btn').setAttribute('data-style', style);
-                    card.querySelector('.edit-btn').setAttribute('data-color', color);
-                    closeEditModal();
-                    alert('✅ 標籤已更新！');
+            var xhr = new XMLHttpRequest();
+            xhr.open('PUT', '/api/clothes/' + id, true);
+            xhr.setRequestHeader('Content-Type', 'application/json;charset=UTF-8');
+            
+            xhr.onload = function() {
+                if (xhr.status >= 200 && xhr.status < 300) {
+                    var result = JSON.parse(xhr.responseText);
+                    if (result.success) {
+                        var card = document.querySelector('[data-id="' + id + '"]');
+                        card.querySelector('.tag-category').textContent = category;
+                        card.querySelector('.tag-season').textContent = season;
+                        card.querySelector('.tag-style').textContent = style;
+                        card.querySelector('.tag-color').textContent = color;
+                        
+                        var btn = card.querySelector('.edit-btn');
+                        btn.setAttribute('data-cloth-category', category);
+                        btn.setAttribute('data-cloth-season', season);
+                        btn.setAttribute('data-cloth-style', style);
+                        btn.setAttribute('data-cloth-color', color);
+                        
+                        closeEditModal();
+                        alert('✅ 標籤已更新！');
+                    } else {
+                        alert('❌ 更新失敗：' + result.error);
+                    }
                 } else {
-                    alert('❌ 更新失敗：' + result.error);
+                    alert('❌ 更新失敗');
                 }
-            } catch (error) {
-                alert('❌ 更新失敗：' + error.message);
-            }
+            };
+            
+            xhr.send(JSON.stringify({
+                category: category,
+                season: season,
+                style: style,
+                main_color: color
+            }));
         });
 
         window.onclick = function(event) {
-            var modal = document.getElementById('editModal');
-            if (event.target == modal) {
+            if (event.target === document.getElementById('editModal')) {
                 closeEditModal();
             }
-        }
+        };
     </script>
 </body>
 </html>
