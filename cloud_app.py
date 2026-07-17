@@ -35,6 +35,16 @@ def add_cloth(filename, category, season, style, main_color):
     conn.close()
     return cloth_id
 
+def update_cloth(cloth_id, category, season, style, main_color):
+    ensure_tables()
+    conn = sqlite3.connect('wardrobe.db')
+    c = conn.cursor()
+    c.execute('UPDATE clothes SET category = ?, season = ?, style = ?, main_color = ? WHERE id = ?', (category, season, style, main_color, cloth_id))
+    conn.commit()
+    affected = c.rowcount
+    conn.close()
+    return affected > 0
+
 def get_clothes_by_tags(category=None, season=None, style=None, color=None):
     ensure_tables()
     conn = sqlite3.connect('wardrobe.db')
@@ -139,6 +149,37 @@ def browse():
 @app.route('/uploads/<filename>')
 def uploaded_file(filename):
     return send_from_directory(UPLOAD_FOLDER, filename)
+
+@app.route('/api/clothes/<int:cloth_id>', methods=['PUT'])
+def update_cloth_api(cloth_id):
+    try:
+        print(f"UPDATE request for cloth_id: {cloth_id}")
+        data = request.get_json()
+        print(f"Received data: {data}")
+        
+        if not data:
+            return jsonify({'success': False, 'error': '沒有收到資料'}), 400
+        
+        category = data.get('category')
+        season = data.get('season')
+        style = data.get('style')
+        main_color = data.get('main_color')
+        
+        print(f"Updating: {category}, {season}, {style}, {main_color}")
+        
+        success = update_cloth(cloth_id, category, season, style, main_color)
+        
+        if success:
+            print("Update successful")
+            return jsonify({'success': True})
+        else:
+            print("Update failed - no rows affected")
+            return jsonify({'success': False, 'error': '找不到該衣物'}), 404
+            
+    except Exception as e:
+        print(f"Exception: {e}")
+        traceback.print_exc()
+        return jsonify({'success': False, 'error': str(e)}), 500
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=int(os.environ.get('PORT', 5000)))
