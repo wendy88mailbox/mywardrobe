@@ -109,7 +109,14 @@
                         <span class="tag color-tag tag-color">{{ cloth.main_color }}</span>
                     </div>
                     <p class="upload-date">{{ cloth.upload_date[:10] }}</p>
-                    <button class="edit-btn" onclick="openEditModal({{ cloth.id }}, '{{ cloth.category }}', '{{ cloth.season }}', '{{ cloth.style }}', '{{ cloth.main_color }}')">✏️ 編輯標籤</button>
+                    <button class="edit-btn" 
+                            data-id="{{ cloth.id }}"
+                            data-category="{{ cloth.category }}"
+                            data-season="{{ cloth.season }}"
+                            data-style="{{ cloth.style }}"
+                            data-color="{{ cloth.main_color }}">
+                        ✏️ 編輯標籤
+                    </button>
                 </div>
             </div>
             {% else %}
@@ -206,6 +213,19 @@
     </div>
 
     <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.edit-btn').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    var id = this.getAttribute('data-id');
+                    var category = this.getAttribute('data-category');
+                    var season = this.getAttribute('data-season');
+                    var style = this.getAttribute('data-style');
+                    var color = this.getAttribute('data-color');
+                    openEditModal(id, category, season, style, color);
+                });
+            });
+        });
+
         function openEditModal(id, category, season, style, color) {
             document.getElementById('editClothId').value = id;
             document.getElementById('editCategory').value = category;
@@ -219,13 +239,13 @@
             document.getElementById('editModal').style.display = 'none';
         }
 
-        document.getElementById('editForm').addEventListener('submit', async (e) => {
+        document.getElementById('editForm').addEventListener('submit', async function(e) {
             e.preventDefault();
-            const id = document.getElementById('editClothId').value;
-            const category = document.getElementById('editCategory').value.trim();
-            const season = document.getElementById('editSeason').value.trim();
-            const style = document.getElementById('editStyle').value.trim();
-            const color = document.getElementById('editColor').value.trim();
+            var id = document.getElementById('editClothId').value;
+            var category = document.getElementById('editCategory').value.trim();
+            var season = document.getElementById('editSeason').value.trim();
+            var style = document.getElementById('editStyle').value.trim();
+            var color = document.getElementById('editColor').value.trim();
             
             if (!category || !season || !style || !color) {
                 alert('❌ 請填寫所有欄位');
@@ -233,18 +253,22 @@
             }
             
             try {
-                const response = await fetch('/api/clothes/' + id, {
+                var response = await fetch('/api/clothes/' + id, {
                     method: 'PUT',
                     headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify({category: category, season: season, style: style, main_color: color})
                 });
-                const result = await response.json();
+                var result = await response.json();
                 if (result.success) {
-                    const card = document.querySelector('[data-id="' + id + '"]');
+                    var card = document.querySelector('[data-id="' + id + '"]');
                     card.querySelector('.tag-category').textContent = category;
                     card.querySelector('.tag-season').textContent = season;
                     card.querySelector('.tag-style').textContent = style;
                     card.querySelector('.tag-color').textContent = color;
+                    card.querySelector('.edit-btn').setAttribute('data-category', category);
+                    card.querySelector('.edit-btn').setAttribute('data-season', season);
+                    card.querySelector('.edit-btn').setAttribute('data-style', style);
+                    card.querySelector('.edit-btn').setAttribute('data-color', color);
                     closeEditModal();
                     alert('✅ 標籤已更新！');
                 } else {
@@ -256,7 +280,7 @@
         });
 
         window.onclick = function(event) {
-            const modal = document.getElementById('editModal');
+            var modal = document.getElementById('editModal');
             if (event.target == modal) {
                 closeEditModal();
             }
