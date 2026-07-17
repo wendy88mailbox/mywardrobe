@@ -5,6 +5,89 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>衣櫃總覽 - 線上衣櫥</title>
     <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .edit-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            margin-top: 10px;
+            width: 100%;
+        }
+        .edit-btn:hover {
+            background: #5568d3;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close:hover {
+            color: #000;
+        }
+        .form-group {
+            margin: 15px 0;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            box-sizing: border-box;
+        }
+        .form-group input:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+        .hint {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 3px;
+        }
+        .save-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            width: 100%;
+            margin-top: 15px;
+        }
+        .save-btn:hover {
+            background: #5568d3;
+        }
+    </style>
 </head>
 <body>
     <div class="container">
@@ -16,18 +99,17 @@
 
         <div class="wardrobe-grid">
             {% for cloth in clothes %}
-            <div class="cloth-card">
-                <img src="/uploads/{{ cloth.filename }}" 
-                     alt="衣物照片"
-                     loading="lazy">
+            <div class="cloth-card" data-id="{{ cloth.id }}">
+                <img src="/uploads/{{ cloth.filename }}" alt="衣物照片" loading="lazy">
                 <div class="cloth-info">
                     <div class="tags">
-                        <span class="tag">{{ cloth.category }}</span>
-                        <span class="tag">{{ cloth.season }}</span>
-                        <span class="tag">{{ cloth.style }}</span>
-                        <span class="tag color-tag">{{ cloth.main_color }}</span>
+                        <span class="tag tag-category">{{ cloth.category }}</span>
+                        <span class="tag tag-season">{{ cloth.season }}</span>
+                        <span class="tag tag-style">{{ cloth.style }}</span>
+                        <span class="tag color-tag tag-color">{{ cloth.main_color }}</span>
                     </div>
                     <p class="upload-date">{{ cloth.upload_date[:10] }}</p>
+                    <button class="edit-btn" onclick="openEditModal({{ cloth.id }}, '{{ cloth.category }}', '{{ cloth.season }}', '{{ cloth.style }}', '{{ cloth.main_color }}')">✏️ 編輯標籤</button>
                 </div>
             </div>
             {% else %}
@@ -38,5 +120,147 @@
             {% endfor %}
         </div>
     </div>
+
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeEditModal()">&times;</span>
+            <h2>✏️ 編輯標籤</h2>
+            <form id="editForm">
+                <input type="hidden" id="editClothId">
+                
+                <div class="form-group">
+                    <label>類型</label>
+                    <input type="text" id="editCategory" list="categoryList" placeholder="選擇或自訂類型">
+                    <datalist id="categoryList">
+                        <option value="上衣">
+                        <option value="長褲">
+                        <option value="短褲">
+                        <option value="裙子">
+                        <option value="外套">
+                        <option value="鞋子">
+                        <option value="配件">
+                        <option value="洋裝">
+                        <option value="套裝">
+                    </datalist>
+                    <p class="hint">💡 可以選擇預設選項或自己輸入</p>
+                </div>
+
+                <div class="form-group">
+                    <label>季節</label>
+                    <input type="text" id="editSeason" list="seasonList" placeholder="選擇或自訂季節">
+                    <datalist id="seasonList">
+                        <option value="春夏">
+                        <option value="秋冬">
+                        <option value="四季">
+                        <option value="春">
+                        <option value="夏">
+                        <option value="秋">
+                        <option value="冬">
+                    </datalist>
+                    <p class="hint">💡 可以選擇預設選項或自己輸入</p>
+                </div>
+
+                <div class="form-group">
+                    <label>風格</label>
+                    <input type="text" id="editStyle" list="styleList" placeholder="選擇或自訂風格">
+                    <datalist id="styleList">
+                        <option value="休閒">
+                        <option value="正式">
+                        <option value="運動">
+                        <option value="時尚">
+                        <option value="性感">
+                        <option value="可愛">
+                        <option value="優雅">
+                        <option value="街頭">
+                        <option value="韓風">
+                        <option value="日系">
+                    </datalist>
+                    <p class="hint">💡 可以選擇預設選項或自己輸入</p>
+                </div>
+
+                <div class="form-group">
+                    <label>顏色</label>
+                    <input type="text" id="editColor" list="colorList" placeholder="選擇或自訂顏色">
+                    <datalist id="colorList">
+                        <option value="紅色">
+                        <option value="藍色">
+                        <option value="綠色">
+                        <option value="黃色">
+                        <option value="黑色">
+                        <option value="白色">
+                        <option value="粉色">
+                        <option value="紫色">
+                        <option value="棕色">
+                        <option value="灰色">
+                        <option value="橘色">
+                        <option value="米色">
+                        <option value="卡其色">
+                        <option value="軍綠色">
+                    </datalist>
+                    <p class="hint">💡 可以選擇預設選項或自己輸入</p>
+                </div>
+
+                <button type="submit" class="save-btn">💾 儲存</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openEditModal(id, category, season, style, color) {
+            document.getElementById('editClothId').value = id;
+            document.getElementById('editCategory').value = category;
+            document.getElementById('editSeason').value = season;
+            document.getElementById('editStyle').value = style;
+            document.getElementById('editColor').value = color;
+            document.getElementById('editModal').style.display = 'block';
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+
+        document.getElementById('editForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('editClothId').value;
+            const category = document.getElementById('editCategory').value.trim();
+            const season = document.getElementById('editSeason').value.trim();
+            const style = document.getElementById('editStyle').value.trim();
+            const color = document.getElementById('editColor').value.trim();
+            
+            if (!category || !season || !style || !color) {
+                alert('❌ 請填寫所有欄位');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/clothes/' + id, {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({category: category, season: season, style: style, main_color: color})
+                });
+                const result = await response.json();
+                if (result.success) {
+                    const card = document.querySelector('[data-id="' + id + '"]');
+                    card.querySelector('.tag-category').textContent = category;
+                    card.querySelector('.tag-season').textContent = season;
+                    card.querySelector('.tag-style').textContent = style;
+                    card.querySelector('.tag-color').textContent = color;
+                    closeEditModal();
+                    alert('✅ 標籤已更新！');
+                } else {
+                    alert('❌ 更新失敗：' + result.error);
+                }
+            } catch (error) {
+                alert('❌ 更新失敗：' + error.message);
+            }
+        });
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('editModal');
+            if (event.target == modal) {
+                closeEditModal();
+            }
+        }
+    </script>
 </body>
 </html>
